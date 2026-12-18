@@ -1,4 +1,4 @@
-import { App } from "@slack/bolt";
+import { App, type BlockAction} from "@slack/bolt";
 import  { config } from "dotenv";
 
 config();
@@ -25,7 +25,7 @@ const FORTUNES=[
 ] as const;
 
 function Random(items: readonly string[]): string {
-    return items[(Math.random()*items.length)] ?? items[0];
+    return items[Math.floor(Math.random()*items.length)] ?? items[0]!;
 }
 
 (async() => {
@@ -69,17 +69,17 @@ function Random(items: readonly string[]): string {
     });
 
 
-    app.action('order_drink',async({ack,body,say})=>{
+    app.action<BlockAction>('order_drink',async({ack,body,say})=>{
         await ack();
         const userId='user' in body && body.user?.id ? body.user.id:"friend";
-        await say(`Coming right up for <@${userId}>~ here's your *{pickRandom(DRINKS)}`);
+        await say(`Coming right up for <@${userId}>~ here's your *${Random(DRINKS)}*`);
 
     });
 
-    app.action('fortune_cookie',async({ack,body,say})=>{
+    app.action<BlockAction>('fortune_cookie',async({ack,body,say})=>{
         await ack();
         const userId='user' in body && body.user?.id ? body.user.id:"friend";
-        await say(`🥠 <@${userId}> just opened a fortune cookie~:\n> _"${pickRandom(FORTUNES)}"_`);
+        await say(`🥠 <@${userId}> just opened a fortune cookie~:\n> _"${Random(FORTUNES)}"_`);
 
     });
 
@@ -91,18 +91,17 @@ function Random(items: readonly string[]): string {
         }
     });
 
-    app.message(/\b(chai|coffee)\b/i, async ({ message, say }) => {
-        if (message.channel === process.env.CHANNEL_ID && !("subtype" in message && message.subtype)) {
-            const userId = "user" in message && message.user ? `<@${message.user}>` : "friend";
-            await say(`☕ One hot cup coming right up for ${userId}!`);
-        }
+     app.message(/\b(chai|coffee)\b/i, async ({ message, say }) => {
+     if (message.channel === process.env.CHANNEL_ID && !("subtype" in message && message.subtype)) {
+         const userId = "user" in message && message.user ? `<@${message.user}>` : "friend";
+         await say(`☕ One hot cup coming right up for ${userId}!`);
+     }
+    });
 
     app.message(/\b(menu|vibe)\b/i, async ({ message, say }) => {
-        if (message.channel === process.env.CHANNEL_ID && !("subtype" in message && message.subtype)) {
-            const userId = "user" in message && message.user ? `<@${message.user}>` : "friend";
-            await say(`📋 Matcha's Cafe Menu\n. Say \`matcha\`,\`chai\` or \`coffee\` for a cup. Click the buttons on the welcome message to Order a drink or open a Fortune cookie`);
-        }
-    });
+     if (message.channel === process.env.CHANNEL_ID && !("subtype" in message && message.subtype)) {
+         await say(`📋 Matcha's Cafe Menu\n• Say \`matcha\`, \`chai\`, or \`coffee\` for a cup\n• Click the buttons on the welcome message to Order a drink or open a Fortune cookie`);
+     }
     });
 
 
