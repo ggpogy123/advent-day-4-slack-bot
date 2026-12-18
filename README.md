@@ -20,3 +20,9 @@ A cafe themed Slack welcomer bot made with TypeScript and Slack Bolt for Hack Cl
 1. Clone the repo and run `npm install`.
 2. Create a `.env` file with `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, and `CHANNEL_ID`.
 3. Run `npm run dev` (or `npm run build` followed by `npm start`).
+
+## Screenshots
+
+![](images/welcome-buttons.jpg)
+
+![](images/codewords.jpg)
